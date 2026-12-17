@@ -1027,7 +1027,13 @@ jobs:
               zlib1g-dev
           
           # Checkout old version and create datastore
-          git checkout 0.49.1
+          # Forks do not necessarily have upstream release tags.
+          baseline=6b1065502e75496b325e8557f590d6eec5b805ae
+          if ! git cat-file -e "$baseline^{commit}" 2>/dev/null; then
+            git fetch --no-tags https://github.com/dgtlmoon/changedetection.io.git refs/tags/0.49.1
+            test "$(git rev-parse 'FETCH_HEAD^{commit}')" = "$baseline"
+          fi
+          git checkout --detach "$baseline"
           python3 -m venv .venv
           source .venv/bin/activate
           pip install -r requirements.txt
